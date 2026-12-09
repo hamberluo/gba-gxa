@@ -18,8 +18,12 @@ import soundfile as sf
 def encode(path, quality):
     x, rate = sf.read(str(path), dtype='float32')
     b = io.BytesIO()
-    # libsndfile's Vorbis compression level is 1 - quality
-    sf.write(b, x, rate, format='OGG', subtype='VORBIS', compression_level=1 - quality)
+    # libsndfile's Vorbis compression level is 1 - quality; written a second at a time (minutes of stereo in one write
+    # crashed libsndfile's Vorbis encoder)
+    with sf.SoundFile(b, 'w', rate, 1 if x.ndim == 1 else x.shape[1], format='OGG', subtype='VORBIS',
+                      compression_level=1 - quality) as f:
+        for i in range(0, len(x), rate):
+            f.write(x[i:i + rate])
     return fixed_serial(b.getvalue())
 
 

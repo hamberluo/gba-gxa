@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // GXA conformance ROM (SPEC.md). Each case draws a 16 px row, green on pass and red on fail, and sets
 // its bit in the result block at 0x02000100 (magic "GXAR", pass bits, done, case count) for automated runs.
-// Needs its pack (gxa-conformance.gxa): track 1 is 1.0 s, track 2 a 0.5 s loop, track 7 is listed nowhere.
+// Needs its pack (gxa-conformance.gxa): track 1 is 1.0 s, track 2 a 0.5 s loop, track 7 is listed nowhere (HAS reads 0 for it).
 #include <stdint.h>
 
 #include "gxa.h"
@@ -18,7 +18,7 @@ enum { PLAYING = GXA_PLAYING, PAUSED = GXA_PAUSED, ENDED = GXA_ENDED, MISSING = 
 #define VCOUNT REG16(0x04000006)
 #define VRAM ((volatile uint16_t*) 0x06000000)
 #define RESULT ((volatile uint32_t*) 0x02000100)
-#define CASES 9
+#define CASES 10
 
 static void frame(void) {
 	while (VCOUNT >= 160) {}
@@ -53,7 +53,7 @@ static uint32_t pos(int ch) {
 }
 
 static int handshake(void) {
-	return gxa_detect() && GXA(GXA_ID0) == 0x5847 && GXA(GXA_ID1) == 0x3141 && GXA(GXA_VERSION) == 0x0101;
+	return gxa_detect() && GXA(GXA_ID0) == 0x5847 && GXA(GXA_ID1) == 0x3141 && GXA(GXA_VERSION) == 0x0102;
 }
 
 static int status(void) {
@@ -118,6 +118,10 @@ static int packver(void) {
 	return v[0] == '1' && zeros;   // the pack's "version": "1", then padding
 }
 
+static int has(void) {
+	return gxa_has(1) && gxa_has(2) && !gxa_has(7);
+}
+
 static int store32(void) {
 	GXA32(CH(0, TRACK)) = (1u << 16) | 1;   // TRACK, then CTRL = play
 	int ok = GXA(CH(0, STATE)) == PLAYING && GXA(CH(0, TRACK)) == 1;
@@ -135,7 +139,7 @@ int main(void) {
 	for (i = 0; i < CASES; ++i) {
 		row(i, 0x4210);
 	}
-	int (*const cases[CASES])(void) = { handshake, status, length, missing, loop, pause, volumes, store32, packver };
+	int (*const cases[CASES])(void) = { handshake, status, length, missing, loop, pause, volumes, store32, packver, has };
 	for (i = 0; i < CASES; ++i) {
 		// without GXA the rest cannot pass: report them failed at once
 		report(i, (i == 0 || (RESULT[1] & 1)) && cases[i]());

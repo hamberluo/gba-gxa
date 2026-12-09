@@ -32,6 +32,7 @@ typedef unsigned long gxa_u32;
 #define GXA_STATUS 0x08
 #define GXA_GAMEVOL 0x0A
 #define GXA_DUCK 0x0C
+#define GXA_HAS 0x0E /* since 1.2 */
 #define GXA_PACKVER 0x50 /* 16 bytes, since 1.1 */
 #define GXA_PACKVER_LEN 16
 
@@ -108,6 +109,15 @@ GXA_FN void gxa_pack_version(char *out) {
 		out[i + 1] = (char) (v >> 8);
 	}
 	out[GXA_PACKVER_LEN] = 0;
+}
+
+/* 1 if a loaded pack holds track id (GXA 1.2: each kind of audio may come in its own pack); 0 before 1.2. */
+GXA_FN int gxa_has(gxa_u16 id) {
+	if (GXA_REG(GXA_VERSION) < 0x0102) {
+		return 0;
+	}
+	GXA_REG(GXA_HAS) = id;
+	return GXA_REG(GXA_HAS) == 1;
 }
 
 GXA_FN gxa_u16 gxa_state(int ch) {

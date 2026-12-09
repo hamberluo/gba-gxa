@@ -69,6 +69,8 @@ the pack next to your patch or ROM. Do not include audio you do not have the rig
 
 ## Updating
 
-One game, one pack. When you change audio, release the whole pack again. A track id keeps its meaning once
+A game can have one pack per kind of audio (GXA 1.2: voice in `game.gxa`, music in `game.music.gxa`), their
+track ids apart; the ROM asks `HAS` (`gxa_has()`) which kinds are there. When you change audio, release that
+whole pack again. A track id keeps its meaning once
 a released ROM uses it: rewritten lines and new music take new ids. A newer ROM with an older pack still
 works: the tracks the pack lacks read missing, and the ROM falls back for those.

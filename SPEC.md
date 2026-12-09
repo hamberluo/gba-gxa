@@ -1,4 +1,4 @@
-# GXA 1.1: external audio for Game Boy Advance ROMs
+# GXA 1.2: external audio for Game Boy Advance ROMs
 
 GXA (GBA eXternal Audio) lets a GBA ROM play audio tracks stored outside the
 ROM, at any quality and length. Typical uses are voiced dialogue, arranged
@@ -30,11 +30,12 @@ track and then plays it.
 | `0x00` | `ID0` | R | `0x5847` | "GX" in memory |
 | `0x02` | `ID1` | R | `0x3141` | "A1" in memory |
 | `0x04` | `HANDSHAKE` | RW | | After v is written, reads `v ^ 0x5847` |
-| `0x06` | `VERSION` | R | `0x0101` | High byte is the major version, low byte the minor |
-| `0x08` | `STATUS` | R | | Bit 0: a pack is loaded. Bits 8–11: the channel count (4) |
+| `0x06` | `VERSION` | R | `0x0102` | High byte is the major version, low byte the minor |
+| `0x08` | `STATUS` | R | | Bit 0: one or more packs are loaded. Bits 8–11: the channel count (4) |
 | `0x0A` | `GAMEVOL` | RW | `256` | Volume of the GBA's own sound, 0–256 (256 = unchanged) |
 | `0x0C` | `DUCK` | RW | `256` | While any channel is playing, the GBA's own sound is scaled by `GAMEVOL × DUCK / 256` |
-| `0x50` | `PACKVER` | R | | 16 bytes at `0x50`–`0x5F`: the first 16 bytes of the manifest's `version`, padded with 0; all 0 without a pack. Since 1.1 |
+| `0x0E` | `HAS` | RW | `0` | After a track id is written, reads 1 when a loaded pack holds it, else 0. Since 1.2 |
+| `0x50` | `PACKVER` | R | | 16 bytes at `0x50`–`0x5F`: the first 16 bytes of the manifest's `version`, padded with 0; all 0 without a pack. Since 1.1. With several packs: the pack holding the id last written to `HAS`, or the first pack loaded |
 
 Values above 256 written to `GAMEVOL`, `DUCK` or `VOL` read back as 256.
 `0x60`–`0x7F` is reserved: it reads 0 and ignores writes. A console reset
@@ -151,10 +152,17 @@ in the rule's `version`. When it matches only by header (no `version`, or one
 outside it), the ROM may be a different version than the one the pack was
 made for. A frontend SHOULD tell the player so, and MAY still load it.
 
+### Several packs
+
+A game MAY have several packs, each holding its own kind of audio (voice,
+music). Their track ids MUST NOT overlap: a frontend refuses a pack that
+shares an id with one already loaded. A ROM asks `HAS` which tracks are
+there and offers each kind only when its pack is loaded.
+
 ### Updating a game
 
-A game has one pack. When the game's content changes, its author re-releases
-the whole pack; players import the new one in place of the old.
+When the game's content changes, its author re-releases the whole pack;
+players import the new one in place of the old one of the same kind.
 
 - Track ids are the game's: once a released ROM plays an id, the id keeps its
   meaning. New audio takes new ids; audio that changes meaning (a rewritten
@@ -170,12 +178,12 @@ FLAC files, checks every rule above, and writes stored entries.
 
 ## 5. Frontends
 
-- Loading a pack is the frontend's job. As a convention, a pack named like
-  the ROM (`game.gba` → `game.gxa`) and placed beside it SHOULD be loaded
-  automatically.
+- Loading packs is the frontend's job. As a convention, packs named like
+  the ROM (`game.gba` → `game.gxa`, `game.music.gxa`, any `game.*.gxa`) and
+  placed beside it SHOULD be loaded automatically.
 - GXA's state (registers and channel positions) SHOULD be saved with the
   machine's state.
-  - When a state is loaded while a different pack is loaded, or no pack, its
+  - When a state is loaded while other packs are loaded, or none, its
     playing channels read ended.
   - A state saved without GXA state resets GXA (all channels stopped, every
     register at its reset value).
@@ -191,7 +199,9 @@ FLAC files, checks every rule above, and writes stored entries.
 - loops;
 - pause and resume;
 - volume readback;
-- the 32-bit store order.
+- the 32-bit store order;
+- `PACKVER`;
+- `HAS` (since 1.2).
 
 Each case draws a row: green on pass, red on fail. A white row at the bottom
 means the run is done. Automated runs read the result block at `0x02000100`:
@@ -207,3 +217,6 @@ ROM that checks `VERSION`'s high byte for 1 keeps working.
 
 - 1.1 adds `PACKVER`. Read it only when `VERSION` is `0x0101` or more: a 1.0
   emulator reads 0 there, the same as no pack.
+- 1.2 adds `HAS` and several packs per game. Read `HAS` only when `VERSION`
+  is `0x0102` or more: an older emulator reads 0 there, the same as a
+  missing track.
