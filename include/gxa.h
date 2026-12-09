@@ -35,6 +35,7 @@ typedef unsigned long gxa_u32;
 #define GXA_HAS 0x0E /* since 1.2 */
 #define GXA_PACKVER 0x50 /* 16 bytes, since 1.1 */
 #define GXA_PACKVER_LEN 16
+#define GXA_MUSIC 0x60 /* channel bits kept at 1x under fast-forward, since 1.2 */
 
 /* Channel n (0-3) registers: GXA_REG(GXA_CH(n) + GXA_TRACK) */
 #define GXA_CHANNELS 4

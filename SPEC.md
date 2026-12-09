@@ -36,9 +36,10 @@ track and then plays it.
 | `0x0C` | `DUCK` | RW | `256` | While any channel is playing, the GBA's own sound is scaled by `GAMEVOL × DUCK / 256` |
 | `0x0E` | `HAS` | RW | `0` | After a track id is written, reads 1 when a loaded pack holds it, else 0. Since 1.2 |
 | `0x50` | `PACKVER` | R | | 16 bytes at `0x50`–`0x5F`: the first 16 bytes of the manifest's `version`, padded with 0; all 0 without a pack. Since 1.1. With several packs: the pack holding the id last written to `HAS`, or the first pack loaded |
+| `0x60` | `MUSIC` | RW | `0` | Bit n set: channel n carries music, kept at real time during fast-forward (§3). Bits 4–15 read 0. Since 1.2 |
 
 Values above 256 written to `GAMEVOL`, `DUCK` or `VOL` read back as 256.
-`0x60`–`0x7F` is reserved: it reads 0 and ignores writes. A console reset
+`0x62`–`0x7F` is reserved: it reads 0 and ignores writes. A console reset
 puts every register back to its reset value and stops every channel.
 
 ### Channel registers
@@ -93,7 +94,12 @@ the extra audio.
   final value.
 - **Time.** Channels advance in emulated time, on the same clock as the GBA's
   own sound. Fast-forward, slow motion, pause, rewind and savestates therefore
-  affect GXA exactly as they affect the game. An implementation SHOULD set
+  affect GXA exactly as they affect the game. One exception: while the
+  emulator fast-forwards and keeps music at real time (as GoGBA does for a
+  game's own music), it MAY run the channels in `MUSIC` at 1x on its own
+  clock instead; they then advance and end by that clock. Set `MUSIC` for
+  background music only: a voice or a jingle timed to the picture belongs
+  to the game's time. An implementation SHOULD set
   ended within 20 ms of the track's length; the reference implementation is
   exact to one output sample.
 - **Volume ramps.** A `VOL` write ramps linearly from the current volume to the
@@ -201,7 +207,7 @@ FLAC files, checks every rule above, and writes stored entries.
 - volume readback;
 - the 32-bit store order;
 - `PACKVER`;
-- `HAS` (since 1.2).
+- `HAS` and `MUSIC` (since 1.2).
 
 Each case draws a row: green on pass, red on fail. A white row at the bottom
 means the run is done. Automated runs read the result block at `0x02000100`:
@@ -217,6 +223,6 @@ ROM that checks `VERSION`'s high byte for 1 keeps working.
 
 - 1.1 adds `PACKVER`. Read it only when `VERSION` is `0x0101` or more: a 1.0
   emulator reads 0 there, the same as no pack.
-- 1.2 adds `HAS` and several packs per game. Read `HAS` only when `VERSION`
+- 1.2 adds `HAS`, `MUSIC` and several packs per game. Read `HAS` only when `VERSION`
   is `0x0102` or more: an older emulator reads 0 there, the same as a
   missing track.
