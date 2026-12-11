@@ -3,6 +3,28 @@
 The spec and the tools are versioned separately. Spec versions follow SPEC.md §7:
 minor versions only add registers or commands.
 
+## 1.2.1 (2026-12-09)
+
+### Spec 1.2
+
+- `MUSIC` (`0x60`): a bit per channel that carries music. While fast-forwarding, an emulator that keeps music at real time may run those channels at 1x on its own clock; voices and jingles stay on the game's time. The reserved range is now `0x62`–`0x7F`. `VERSION` still reads `0x0102`.
+
+### Tools 1.2.1
+
+- `gxa.h`: `GXA_MUSIC`.
+
+## 1.2.0 (2026-12-09)
+
+### Spec 1.2
+
+- Several packs per game, one per kind of audio (voice in `game.gxa`, music in `game.music.gxa`, any `game.*.gxa` loaded beside the ROM). Their track ids must not overlap.
+- `HAS` (`0x0E`): write a track id, read 1 when a loaded pack holds it. With several packs, `PACKVER` reads the pack holding the id last written to `HAS`. `VERSION` reads `0x0102`.
+
+### Tools 1.2.0
+
+- `gxa.h`: `gxa_has()`. The conformance ROM checks `HAS` (case 10); `check_spec.py` knows `HAS`.
+- `gxa_pack.py`: writes Vorbis a second at a time (libsndfile crashed on long stereo files).
+
 ## 1.1 (2026-11-24)
 
 ### Spec 1.1
