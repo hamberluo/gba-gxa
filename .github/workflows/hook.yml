@@ -1,0 +1,44 @@
+name: hook
+# Runs examples/binary-hook/test/run.sh: hook.asm on a fake m4a library, on the reference core's headless probe.
+# It builds the whole core, so it runs only when the hook or what it is built from changes.
+on:
+  push:
+    paths:
+      - asm/**
+      - examples/binary-hook/**
+      - tools/m4a_locate.py
+      - tools/gxa_pack.py
+      - tools/gba_header.py
+      - tools/get_armips.sh
+      - test-rom/gba.ld
+      - .github/workflows/hook.yml
+  pull_request:
+    paths:
+      - asm/**
+      - examples/binary-hook/**
+      - tools/m4a_locate.py
+      - tools/gxa_pack.py
+      - tools/gba_header.py
+      - tools/get_armips.sh
+      - test-rom/gba.ld
+      - .github/workflows/hook.yml
+  workflow_dispatch:
+
+jobs:
+  hook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: hamberluo/libretro-mgba
+          ref: a2398e7abff3d50eea046dcda2c9818dfdedcb50   # reference implementation with gxa-probe, pinned
+          path: libretro-mgba
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi libsndfile1 cmake g++
+      - run: pip install -r tools/requirements.txt
+      - run: echo "ARMIPS=$(sh tools/get_armips.sh)" >> "$GITHUB_ENV"
+      - run: bash libretro-mgba/libretro-build/run_tests.sh gxa-probe   # builds the probe and checks it
+      - run: PY=python PROBE=$PWD/libretro-mgba/libretro-build/test-build/gxa-probe bash examples/binary-hook/test/run.sh
