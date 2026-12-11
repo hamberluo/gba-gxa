@@ -50,6 +50,6 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi libsndfile1 cmake g++
       - run: pip install -r tools/requirements.txt
-      - run: echo "ARMIPS=$(sh tools/get_armips.sh)" >> "$GITHUB_ENV"
+      - run: A=$(sh tools/get_armips.sh) && test -x "$A" && echo "ARMIPS=$A" >> "$GITHUB_ENV"   # fail here, not skip later
       - run: sh asm/test/check.sh
       - run: python -m pytest -q tools/test_m4a_locate.py
