@@ -3,9 +3,9 @@
 The spec and the tools are versioned separately. Spec versions follow SPEC.md §7:
 minor versions only add registers or commands.
 
-## Unreleased
+## 1.2.2 (2026-12-11)
 
-### Tools
+### Tools 1.2.2
 
 - `gxa.h`: `gxa_set_music()`; `asm/gxa.s`: `gxa_set_music`. The binary hook names channel 0 in `MUSIC`; the homebrew example names its music channel.
 - The conformance ROM checks `MUSIC` (case 11). Its rows are 12 px, so every case and the white done row fit on screen (since 1.2.0 the done row was drawn below it).
