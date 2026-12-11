@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: hamberluo/libretro-mgba
-          ref: a2398e7abff3d50eea046dcda2c9818dfdedcb50   # reference implementation, pinned
+          ref: 305bfa85f9566a26c374d513f02dc6f67d6d1f3c   # reference implementation, pinned
           path: libretro-mgba
           sparse-checkout: |
             src/gba/gxa.c
