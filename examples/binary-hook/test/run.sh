@@ -3,7 +3,8 @@
 # Tests hook.asm on fake_m4a.s, a stand-in for the m4a library. Needs arm-none-eabi-gcc, armips (ARMIPS),
 # a Python with tools/requirements.txt (PY), and a headless GXA emulator (PROBE) that prints
 # "f <frame> ch <n> track <id> state <bits> pos <ms>" on every GXA channel change and "f <frame> music <bits>"
-# on every MUSIC change.
+# on every MUSIC change. libretro-mgba builds one: libretro-build/run_tests.sh gxa-probe, then
+# PROBE=<libretro-mgba>/libretro-build/test-build/gxa-probe.
 #   song 1 -> track 1 plays; MPlayStop on the BGM player pauses it; MPlayContinue resumes it;
 #   unmapped song 2 (priority 10) stops it; song 3 (priority 0, mapped) is refused by MPlayStart, so GXA
 #   must not play track 3 and the m4a player must not be muted; song 4 on player 1 plays on channel 2
