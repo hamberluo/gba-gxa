@@ -5,11 +5,13 @@
 int use(void) {
 	int r = 0;
 	if (gxa_detect() && gxa_has_pack()) {
+		gxa_set_music(1 << 0);
 		gxa_play(0, 1);
 		gxa_loop(1, 2);
 		gxa_fade(1, 128, 500);
 		r += gxa_started(0);
 		r += (int) gxa_state(1);
+		r += gxa_has(1);
 		r += (int) (gxa_pos(1) & 1);
 		gxa_stop(0);
 		{

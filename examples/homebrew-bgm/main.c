@@ -66,6 +66,7 @@ static void psg_tick(void) {
 
 static void bgm_start(int scene) {
 	if (gxa_has_pack()) {
+		gxa_set_music(1 << BGM_CH);   // GXA 1.2: music may stay at 1x while the player fast-forwards
 		gxa_loop(BGM_CH, bgm_track[scene]);
 		if (gxa_started(BGM_CH)) {
 			psg_stop();

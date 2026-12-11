@@ -29,6 +29,7 @@ void bgm_start(int song) {
     unsigned short track = track_for_song(song);   // 0 = 这首歌继续用 GBA 自己的声音
     if (gxa_has_pack()) {
         if (track) {
+            gxa_set_music(1 << 0);                   // 通道 0 是音乐（GXA 1.2，见下文）
             gxa_loop(0, track);
             if (gxa_started(0)) {
                 original_stop();                     // 确保原来的音乐没有同时在播
@@ -70,6 +71,9 @@ if (gMPlayInfo_BGM.songHeader == gSongTable[song].header) {   // 播放器接受
   `missing | ended`（SPEC.md §3），所以这个检查不会等待。
 - **两边都要停**：所有停止或切换音乐的路径都要同时停掉 GXA 通道，否则旧曲目会在新场景底下继续播：没映射的歌、停止、全部停止、
   暂停（GXA 通道也要暂停），以及淡出（用 `gxa_fade(0, 0, ms)`，音量淡到 0 时通道会自动停止）。
+
+`gxa_set_music()` 标出哪些通道放的是背景音乐。玩家快进时，如果模拟器让音乐保持原速，这些通道可以按 1 倍速播放
+（GXA 1.2；更早的版本会忽略它）。和画面对时的语音、短乐句不要标：它们必须跟着游戏的时间走。
 
 ## 4. 选择曲目 id
 

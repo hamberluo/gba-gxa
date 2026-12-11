@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT
  *
- * gxa.s: GXA 1.0 routines for binary hacks (SPEC.md). Thumb code in the syntax armips and GNU as both
+ * gxa.s: GXA routines for binary hacks (SPEC.md). Thumb code in the syntax armips and GNU as both
  * accept: .include it from an armips patch or a GNU as source (its labels are local to that file).
  *
  * Call them with bl. They use only r0-r3 and return with bx lr.
@@ -10,6 +10,9 @@
  *   gxa_play_track   r0 = channel (0-3), r1 = track id, r2 = 1 to loop / 0 to play once
  *                    -> r0 = 1 if the track started, 0 if it is missing or broken (then fall back).
  *   gxa_stop         r0 = channel (0-3).
+ *   gxa_set_music    r0 = channel bits (bit n = channel n) that carry background music. While the emulator
+ *                    fast-forwards and keeps music at real time, it may play them at 1x. GXA 1.2; older
+ *                    versions ignore it. Never set it for voices or jingles timed to the picture.
  *
  * All register accesses are 16-bit (strh/ldrh), as SPEC.md §1 requires.
  */
@@ -64,6 +67,11 @@ gxa_stop:
 	add	r3, r3, r0
 	mov	r0, #3			/* stop */
 	strh	r0, [r3, #2]
+	bx	lr
+
+gxa_set_music:
+	ldr	r3, =0x04FFFA60
+	strh	r0, [r3, #0]		/* MUSIC */
 	bx	lr
 
 	.pool

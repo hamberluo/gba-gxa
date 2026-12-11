@@ -121,6 +121,13 @@ GXA_FN int gxa_has(gxa_u16 id) {
 	return GXA_REG(GXA_HAS) == 1;
 }
 
+/* Names the channels that carry background music (bit n = channel n, e.g. 1 << 0). While the emulator
+ * fast-forwards and keeps music at real time, it may play them at 1x. Never set it for voices or jingles
+ * timed to the picture. Ignored before GXA 1.2. */
+GXA_FN void gxa_set_music(gxa_u16 channels) {
+	GXA_REG(GXA_MUSIC) = channels;
+}
+
 GXA_FN gxa_u16 gxa_state(int ch) {
 	return GXA_REG(GXA_CH(ch) + GXA_STATE);
 }

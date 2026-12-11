@@ -30,6 +30,7 @@ void bgm_start(int song) {
     unsigned short track = track_for_song(song);   // 0 = this song stays on the GBA's own sound
     if (gxa_has_pack()) {
         if (track) {
+            gxa_set_music(1 << 0);                   // channel 0 is music (GXA 1.2, see below)
             gxa_loop(0, track);
             if (gxa_started(0)) {
                 original_stop();                     // make sure the old music is not playing too
@@ -75,6 +76,10 @@ Three rules make this safe everywhere:
 - **Stop both:** every path that stops or changes music must stop the GXA channel as well, or the old track
   keeps playing under the new scene: a song with no track, a stop, stop-all, a pause (pause the channel too)
   and a fade-out (`gxa_fade(0, 0, ms)`; a fade to 0 stops the channel).
+
+`gxa_set_music()` names the channels that carry background music. An emulator that keeps music at real
+time while the player fast-forwards may then play them at 1x (GXA 1.2; older versions ignore it). Leave
+voice lines and jingles timed to the picture off it: they must stay on the game's time.
 
 ## 4. Choose track ids
 

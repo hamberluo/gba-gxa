@@ -115,7 +115,8 @@ time.
   table, so the song runs without sound. The next song started on that player gets its own voices back.
   An earlier version stopped the m4a player instead; one game then thought its title music had ended and
   went back to the intro.
-- A song on the BGM player loops on GXA channel 0. `...OrChange` and `...OrContinue` do not restart a track
+- A song on the BGM player loops on GXA channel 0, which the hook names in `MUSIC`: an emulator that keeps
+  music at real time while fast-forwarding may play it at 1x (GXA 1.2). `...OrChange` and `...OrContinue` do not restart a track
   that already plays. A song on another player plays once on channel 1 + player % 3, for voice lines and jingles; an unmapped song on that
   player stops that channel, as it would replace the player's m4a song.
 - An unmapped song on the BGM player stops channel 0, so old GXA music never plays under new game music.

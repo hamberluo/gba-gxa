@@ -3,6 +3,14 @@
 The spec and the tools are versioned separately. Spec versions follow SPEC.md §7:
 minor versions only add registers or commands.
 
+## Unreleased
+
+### Tools
+
+- `gxa.h`: `gxa_set_music()`; `asm/gxa.s`: `gxa_set_music`. The binary hook names channel 0 in `MUSIC`; the homebrew example names its music channel.
+- The conformance ROM checks `MUSIC` (case 11). Its rows are 12 px, so every case and the white done row fit on screen (since 1.2.0 the done row was drawn below it).
+- `check_spec.py` knows `MUSIC`. The binary-hook test checks `MUSIC`.
+
 ## 1.2.1 (2026-12-09)
 
 ### Spec 1.2

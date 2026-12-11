@@ -86,6 +86,8 @@ name:
 		bne	@@mute
 	.endif
 @@play:
+	mov	r0, #1			; channel 0 carries music: GXA 1.2 may keep it at 1x under fast-forward
+	bl	gxa_set_music
 	mov	r0, #0
 	mov	r1, r5
 	mov	r2, #1

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// GXA conformance ROM (SPEC.md). Each case draws a 16 px row, green on pass and red on fail, and sets
+// GXA conformance ROM (SPEC.md). Each case draws a 12 px row (13 fit on screen), green on pass and red on fail, and sets
 // its bit in the result block at 0x02000100 (magic "GXAR", pass bits, done, case count) for automated runs.
 // Needs its pack (gxa-conformance.gxa): track 1 is 1.0 s, track 2 a 0.5 s loop, track 7 is listed nowhere (HAS reads 0 for it).
 #include <stdint.h>
@@ -18,7 +18,9 @@ enum { PLAYING = GXA_PLAYING, PAUSED = GXA_PAUSED, ENDED = GXA_ENDED, MISSING = 
 #define VCOUNT REG16(0x04000006)
 #define VRAM ((volatile uint16_t*) 0x06000000)
 #define RESULT ((volatile uint32_t*) 0x02000100)
-#define CASES 10
+#define CASES 11
+#define ROW_H 12
+typedef char rows_fit_on_screen[(CASES + 1) * ROW_H <= 160 ? 1 : -1];   // the cases and the white done row
 
 static void frame(void) {
 	while (VCOUNT >= 160) {}
@@ -32,9 +34,9 @@ static void frames(int n) {
 }
 
 static void row(int i, uint16_t color) {
-	volatile uint16_t* p = &VRAM[i * 16 * 240];
+	volatile uint16_t* p = &VRAM[i * ROW_H * 240];
 	int y, x;
-	for (y = 1; y < 15; ++y) {
+	for (y = 1; y < ROW_H - 1; ++y) {
 		for (x = 4; x < 236; ++x) {
 			p[y * 240 + x] = color;
 		}
@@ -122,6 +124,14 @@ static int has(void) {
 	return gxa_has(1) && gxa_has(2) && !gxa_has(7);
 }
 
+static int music(void) {
+	int ok = GXA(GXA_MUSIC) == 0;     // reset value
+	gxa_set_music(0xFFFF);
+	ok = ok && GXA(GXA_MUSIC) == 0x000F;   // one bit per channel, bits 4-15 read 0
+	gxa_set_music(0);
+	return ok && GXA(GXA_MUSIC) == 0;
+}
+
 static int store32(void) {
 	GXA32(CH(0, TRACK)) = (1u << 16) | 1;   // TRACK, then CTRL = play
 	int ok = GXA(CH(0, STATE)) == PLAYING && GXA(CH(0, TRACK)) == 1;
@@ -139,7 +149,7 @@ int main(void) {
 	for (i = 0; i < CASES; ++i) {
 		row(i, 0x4210);
 	}
-	int (*const cases[CASES])(void) = { handshake, status, length, missing, loop, pause, volumes, store32, packver, has };
+	int (*const cases[CASES])(void) = { handshake, status, length, missing, loop, pause, volumes, store32, packver, has, music };
 	for (i = 0; i < CASES; ++i) {
 		// without GXA the rest cannot pass: report them failed at once
 		report(i, (i == 0 || (RESULT[1] & 1)) && cases[i]());
