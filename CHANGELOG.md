@@ -3,6 +3,17 @@
 The spec and the tools are versioned separately. Spec versions follow SPEC.md §7:
 minor versions only add registers or commands.
 
+## Unreleased
+
+### Spec 1.3
+
+- Game Boy and Game Boy Color ROMs: the registers through a window at `$FF60`–`$FF63`, and `code`, `title` and `version` read from their header. `VERSION` reads `0x0103`.
+
+### Tools
+
+- The conformance ROM accepts any 1.x from 1.2 on; it wanted exactly 1.2.
+- `check_spec.py` knows the Game Boy window.
+
 ## 1.2.2 (2026-12-11)
 
 ### Tools 1.2.2

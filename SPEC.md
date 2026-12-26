@@ -1,9 +1,12 @@
-# GXA 1.2: external audio for Game Boy Advance ROMs
+# GXA 1.3: external audio for Game Boy Advance and Game Boy ROMs
 
 GXA (GBA eXternal Audio) lets a GBA ROM play audio tracks stored outside the
 ROM, at any quality and length. Typical uses are voiced dialogue, arranged
 music, and high-quality sound effects for ROM hacks and homebrew. The SNES
 has MSU-1 for this; GXA does the same job for the GBA.
+
+Game Boy and Game Boy Color ROMs reach the same registers through a small window
+(§1, since 1.3). Below, "GBA" covers them too unless a section says otherwise.
 
 A GXA ROM stays a normal GBA ROM. On hardware, and on emulators without GXA,
 the registers are not there, the handshake fails, and the game runs without
@@ -30,7 +33,7 @@ track and then plays it.
 | `0x00` | `ID0` | R | `0x5847` | "GX" in memory |
 | `0x02` | `ID1` | R | `0x3141` | "A1" in memory |
 | `0x04` | `HANDSHAKE` | RW | | After v is written, reads `v ^ 0x5847` |
-| `0x06` | `VERSION` | R | `0x0102` | High byte is the major version, low byte the minor |
+| `0x06` | `VERSION` | R | `0x0103` | High byte is the major version, low byte the minor |
 | `0x08` | `STATUS` | R | | Bit 0: one or more packs are loaded. Bits 8–11: the channel count (4) |
 | `0x0A` | `GAMEVOL` | RW | `256` | Volume of the GBA's own sound, 0–256 (256 = unchanged) |
 | `0x0C` | `DUCK` | RW | `256` | While any channel is playing, the GBA's own sound is scaled by `GAMEVOL × DUCK / 256` |
@@ -66,6 +69,22 @@ There are 4 channels, n = 0–3. The registers of channel n are at
 | 4 | pause | Only if playing: clears playing, sets paused, and holds `POS` |
 | 5 | resume | Only if paused: clears paused and sets playing |
 
+### On the Game Boy
+
+Since 1.3. A Game Boy or Game Boy Color ROM reaches the registers above through four I/O
+addresses that real hardware leaves unused (they read `0xFF`):
+
+| Address | Access | Meaning |
+|---|---|---|
+| `$FF60` | RW | The offset of a register above. Bits 0 and 7 are ignored |
+| `$FF61` | RW | Read: the register's low byte. Written: held for the next write of `$FF62` |
+| `$FF62` | RW | Read: the register's high byte. Written: stores it and the held low byte in the register at once |
+| `$FF63` | R | Reserved, reads `0xFF` |
+
+- The held byte cannot be read back. Code that an interrupt can cut into, where the interrupt
+  handler uses GXA too, MUST turn interrupts off around each access.
+- `VERSION` is `0x0103` or more wherever this window answers.
+
 ## 2. Detection
 
 ```c
@@ -75,6 +94,9 @@ GXA[2] = 0x1234;                        // HANDSHAKE
 bool gxa = GXA[2] == (0x1234 ^ 0x5847);
 bool pack = gxa && (GXA[4] & 1);        // STATUS: a pack for this ROM is loaded
 ```
+
+On the Game Boy, write `$04` to `$FF60`, `$34` to `$FF61` and `$12` to `$FF62`; `$FF61` then reads `$73`
+and `$FF62` reads `$4A`.
 
 Without GXA, a read returns whatever value the bus last held (open bus), so
 the transformed value cannot match by accident. An implementation MUST answer
@@ -149,9 +171,10 @@ A pack is a zip file with the extension `.gxa`.
 - `match` lists the ROMs the pack is for; any one rule is enough:
   - `sha1`: the SHA-1 of the whole ROM file.
   - `code` + `title`: the game code at `0xAC` and the title at `0xA0`.
-    Trailing spaces and NULs in the title are ignored.
+    Trailing spaces and NULs in the title are ignored. In a Game Boy ROM (one with
+    `CE ED 66 66` at `0x104`), the code is the 4 bytes at `0x13F` and the title the 11 bytes at `0x134`.
   - `version` (optional, with `code` + `title`): the header's version byte at
-    `0xBC`, as a number (that version and later) or `[min, max]`, 0–255.
+    `0xBC` (`0x14C` in a Game Boy ROM), as a number (that version and later) or `[min, max]`, 0–255.
 
 A pack matches fully by `sha1`, or by `code` + `title` with the ROM's version
 in the rule's `version`. When it matches only by header (no `version`, or one
@@ -226,3 +249,4 @@ ROM that checks `VERSION`'s high byte for 1 keeps working.
 - 1.2 adds `HAS`, `MUSIC` and several packs per game. Read `HAS` only when `VERSION`
   is `0x0102` or more: an older emulator reads 0 there, the same as a
   missing track.
+- 1.3 adds the Game Boy window. The GBA registers are unchanged.

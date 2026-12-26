@@ -40,6 +40,9 @@ checks = [('base', '0x04FFFA00', const('GXA_BASE') == 0xFFFA00), ('channels', 'T
 for what, text, ok in checks:
     if text not in spec or not ok:
         bad.append('%s: SPEC.md and code disagree' % what)
+for name, offset in (('GXA_GB_INDEX', '`$FF60`'), ('GXA_GB_LOW', '`$FF61`'), ('GXA_GB_HIGH', '`$FF62`')):
+    if const(name) is None or '| `$FF%02X`' % const(name) != '| ' + offset or '| ' + offset not in spec:
+        bad.append('%s: SPEC.md and code disagree' % name)
 for i, cmd in enumerate(['play', 'loop', 'stop', 'pause', 'resume'], 1):
     if not re.search(r'\| %d \| %s \|' % (i, cmd), spec) or const('CTRL_' + cmd.upper()) != i:
         bad.append('CTRL %s: SPEC.md and code disagree' % cmd)

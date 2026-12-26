@@ -55,7 +55,7 @@ static uint32_t pos(int ch) {
 }
 
 static int handshake(void) {
-	return gxa_detect() && GXA(GXA_ID0) == 0x5847 && GXA(GXA_ID1) == 0x3141 && GXA(GXA_VERSION) == 0x0102;
+	return gxa_detect() && GXA(GXA_ID0) == 0x5847 && GXA(GXA_ID1) == 0x3141 && GXA(GXA_VERSION) >= 0x0102 && GXA(GXA_VERSION) >> 8 == 1;
 }
 
 static int status(void) {
