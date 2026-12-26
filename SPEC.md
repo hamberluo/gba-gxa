@@ -81,6 +81,7 @@ addresses that real hardware leaves unused (they read `0xFF`):
 | `$FF62` | RW | Read: the register's high byte. Written: stores it and the held low byte in the register at once |
 | `$FF63` | R | Reserved, reads `0xFF` |
 
+- `$FF60` has no fixed value at reset: write it before the first access.
 - The held byte cannot be read back. Code that an interrupt can cut into, where the interrupt
   handler uses GXA too, MUST turn interrupts off around each access.
 - `VERSION` is `0x0103` or more wherever this window answers.
@@ -171,7 +172,7 @@ A pack is a zip file with the extension `.gxa`.
 - `match` lists the ROMs the pack is for; any one rule is enough:
   - `sha1`: the SHA-1 of the whole ROM file.
   - `code` + `title`: the game code at `0xAC` and the title at `0xA0`.
-    Trailing spaces and NULs in the title are ignored. In a Game Boy ROM (one with
+    The title ends at its first NUL; trailing spaces are ignored. In a Game Boy ROM (one with
     `CE ED 66 66` at `0x104`), the code is the 4 bytes at `0x13F` and the title the 11 bytes at `0x134`.
   - `version` (optional, with `code` + `title`): the header's version byte at
     `0xBC` (`0x14C` in a Game Boy ROM), as a number (that version and later) or `[min, max]`, 0–255.
