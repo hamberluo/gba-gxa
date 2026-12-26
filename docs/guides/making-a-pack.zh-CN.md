@@ -46,7 +46,8 @@ WAV 和 FLAC 会被编码成 Ogg Vorbis，Ogg 文件原样放入。单声道、�
 | `{"sha1": "..."}` | 精确对应某一个 ROM 文件，比如打好补丁的发布版。改动任何一个字节都会匹配不上。 |
 | `{"code": "...", "title": "..."}` + `version` | 你自己的 ROM，每次发布都递增文件头的版本字节（`0xBC`）。`"version": 1` 表示 1 及以后的所有版本。 |
 
-code 是 `0xAC` 处的 4 个字节，title 是 `0xA0` 处的 12 个字节。hack 会沿用原游戏的 code 和 title，所以应该用 `sha1` 匹配；
+code 是 `0xAC` 处的 4 个字节，title 是 `0xA0` 处的 12 个字节；GB / GBC 的 ROM 则是 `0x13F` 处的 4 个字节和
+`0x134` 处的 11 个字节，版本字节在 `0x14C`（GXA 1.3）。很多 GB 游戏没有 code，这种用 `sha1` 匹配。hack 会沿用原游戏的 code 和 title，所以应该用 `sha1` 匹配；
 如果你会递增版本字节，也可以用 `version` 匹配。最终 ROM 的 SHA-1 用 `shasum -a 1 game.gba` 获取（Windows：`certutil -hashfile game.gba SHA1`）。
 
 ## 3. 打包并检查

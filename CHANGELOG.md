@@ -8,6 +8,7 @@ minor versions only add registers or commands.
 ### Spec 1.3
 
 - Game Boy and Game Boy Color ROMs: the registers through a window at `$FF60`–`$FF63`, and `code`, `title` and `version` read from their header. `VERSION` reads `0x0103`.
+- A title in the header ends at its first NUL (GBA too); the frontends already read it so.
 
 ### Tools
 
