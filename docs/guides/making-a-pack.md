@@ -47,7 +47,9 @@ WAV and FLAC are encoded to Ogg Vorbis; Ogg files are copied as they are. Mono o
 | `{"sha1": "..."}` | One exact ROM file, for example a patched release. Any byte change breaks the match. |
 | `{"code": "...", "title": "..."}` + `version` | Your own ROM, where you bump the header's version byte (`0xBC`) on each release. `"version": 1` covers 1 and later. |
 
-The code is the 4 bytes at `0xAC` and the title the 12 bytes at `0xA0`. A hack keeps the original game's code
+The code is the 4 bytes at `0xAC` and the title the 12 bytes at `0xA0`; in a Game Boy ROM they are the 4 bytes at
+`0x13F` and the 11 bytes at `0x134`, and the version byte is `0x14C` (GXA 1.3). Many Game Boy ROMs have no
+code: use `sha1` for those. A hack keeps the original game's code
 and title, so it should match by `sha1`, or by `version` if it bumps the version byte. Get the SHA-1 of the
 final ROM with `shasum -a 1 game.gba` (Windows: `certutil -hashfile game.gba SHA1`).
 
