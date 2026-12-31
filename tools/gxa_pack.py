@@ -100,7 +100,7 @@ def build(src, out, quality=0.4):
         return errors
     m = dict(m, tracks=tracks)
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_STORED) as z:
-        for name, data in [('manifest.json', json.dumps(m, indent=1, ensure_ascii=False))] + list(entries.items()):
+        for name, data in [('manifest.json', json.dumps(m, ensure_ascii=False, separators=(',', ':')))] + list(entries.items()):
             z.writestr(zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0)), data)   # same input, same pack
     return []
 
