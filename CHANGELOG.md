@@ -14,6 +14,11 @@ minor versions only add registers or commands.
 
 - The conformance ROM accepts any 1.x from 1.2 on; it wanted exactly 1.2.
 - `check_spec.py` knows the Game Boy window.
+
+## 1.2.3 (2026-12-31)
+
+### Tools 1.2.3
+
 - `gxa_pack.py` writes the manifest without indents: GoGBA refuses one over 1 MiB.
 
 ## 1.2.2 (2026-12-11)
