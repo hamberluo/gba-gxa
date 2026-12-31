@@ -3,6 +3,12 @@
 The spec and the tools are versioned separately. Spec versions follow SPEC.md §7:
 minor versions only add registers or commands.
 
+## 1.2.3 (2026-12-31)
+
+### Tools 1.2.3
+
+- `gxa_pack.py` writes the manifest without indents: GoGBA refuses one over 1 MiB.
+
 ## 1.2.2 (2026-12-11)
 
 ### Tools 1.2.2
